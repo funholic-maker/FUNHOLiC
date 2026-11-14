@@ -1,5 +1,18 @@
 <!doctype html>
 <html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover"><meta name="theme-color" content="#111111"><title>FUNHOLiCいくで！｜左スポンサー広告テスト版</title>
+<!-- FUNHOLiC Ver.33: 計測IDはゲームとガラポンの両方で共通 -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-98N326VE9H"></script>
+<script>
+window.dataLayer=window.dataLayer||[];
+function gtag(){window.dataLayer.push(arguments)}
+gtag('js',new Date());
+// 公開サイトでのみ計測する。ローカルファイルの動作テストは集計しない。
+gtag('config','G-98N326VE9H',{send_page_view:location.protocol==='https:'});
+window.funholicTrack=function(eventName,parameters){
+ if(location.protocol!=='https:')return;
+ try{gtag('event',eventName,parameters||{})}catch(e){}
+};
+</script>
 <style>
 :root{color-scheme:dark}*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overscroll-behavior:none}body{background:#111;color:#fff;font-family:system-ui,-apple-system,"Hiragino Kaku Gothic ProN",sans-serif;display:flex;justify-content:center;align-items:center;overflow:hidden}.shell{width:min(100vw,460px);height:100dvh;max-height:900px;position:relative;overflow:hidden;background:#f9e9c8;box-shadow:0 0 60px #0009}canvas{display:block;width:100%;height:100%;touch-action:none}.hud{pointer-events:none;position:absolute;top:env(safe-area-inset-top,0px);left:0;right:0;display:flex;justify-content:space-between;gap:8px;padding:12px 14px;align-items:center}.stat{background:#171717;color:#fff;border:3px solid #171717;border-radius:13px;padding:7px 10px;min-width:90px;text-align:center;box-shadow:3px 4px 0 #e8473a}.stat small{display:block;color:#ffe29c;font-size:10px;letter-spacing:.08em;font-weight:900}.stat b{font-size:21px;line-height:1.2;font-variant-numeric:tabular-nums}.overlay{position:absolute;inset:0;background:#1119;display:flex;align-items:center;justify-content:center;padding:20px;z-index:5}.panel{width:100%;max-width:365px;background:#fff7e6;color:#161616;border:5px solid #161616;box-shadow:9px 10px 0 #e4473e;border-radius:19px;text-align:center;padding:20px 16px 22px}.eyebrow{font-weight:900;font-size:12px;color:#ce3c36;letter-spacing:.13em}.panel h1{font-size:clamp(25px,7vw,33px);line-height:1.2;margin:8px 0 10px;font-weight:1000;letter-spacing:-.05em}.lead{font-weight:800;line-height:1.5;font-size:14px;margin:7px 0}.legend{background:#f3dfbb;border:2px dashed #161616;border-radius:11px;margin:16px 0;padding:10px;font-size:13px;line-height:1.8;font-weight:750}.legend span{white-space:nowrap}.start{background:#e9413b;border:3px solid #161616;color:#fff;border-radius:99px;padding:13px 20px;min-height:53px;width:100%;font-size:20px;font-weight:950;box-shadow:0 5px 0 #161616;cursor:pointer}.start:active{transform:translateY(3px);box-shadow:0 2px 0 #161616}.hint{margin:12px 0 0;font-size:11px;font-weight:750;color:#454545}.toast{pointer-events:none;position:absolute;top:22%;left:12px;right:12px;text-align:center;font-weight:1000;font-size:27px;color:#d6322b;text-shadow:2px 3px 0 #fff, -2px -1px 0 #fff;opacity:0;transition:opacity .12s;z-index:2}.toast.show{opacity:1}.foot{pointer-events:none;position:absolute;bottom:calc(env(safe-area-inset-bottom,0px) + 9px);left:0;right:0;text-align:center;font-size:11px;font-weight:900;color:#25252588}#slow{display:none;position:absolute;top:77px;left:50%;transform:translateX(-50%);background:#6a43bd;border:2px solid #171717;border-radius:30px;padding:5px 14px;font-weight:900;font-size:12px;pointer-events:none;white-space:nowrap}#slow.active{display:block}.music-toggle{position:absolute;right:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 36px);z-index:4;background:#161616;color:#fff;border:2px solid #f3d075;border-radius:30px;padding:9px 14px;font-weight:900;font-size:13px;cursor:pointer;box-shadow:2px 3px 0 #d53c35}.hidden{display:none}
 
@@ -106,6 +119,7 @@ window.FUNHOLIC_SPONSORS = [
 </script>
 <script>
 (()=>{'use strict';
+const track=window.funholicTrack||(()=>{});
 const canvas=document.getElementById('game'),ctx=canvas.getContext('2d'),shell=document.querySelector('.shell');
 const tequilaFlash=document.getElementById('tequilaFlash');
 const comboEl=document.getElementById('combo'),comboPopup=document.getElementById('comboPopup');
@@ -140,7 +154,11 @@ function addSponsorLink(container,s){
  const element=document.createElement(s.url?'a':'span');
  element.className='sponsor-link';
  if(s.url){element.href=s.url;element.target='_blank';element.rel='noopener noreferrer sponsored';
-  element.setAttribute('aria-label',`${label}の公式サイトまたは予約ページを開く`);}
+  element.setAttribute('aria-label',`${label}の公式サイトまたは予約ページを開く`);
+  element.addEventListener('click',()=>track('fh_sponsor_click',{
+    sponsor_slot:s.slot===0?'left':'right',sponsor_name:label,
+    placement:container.id==='introSponsorLinks'?'opening':'pause'
+  }));}
  const texts=document.createElement('span');texts.textContent=label;
  const sub=document.createElement('span');sub.className='sponsor-link-sub';
  sub.textContent=s.url?'公式サイト・予約を見る ↗':(sponsorHasContent(s)?'リンク設定準備中':'スポンサー募集中');
@@ -157,6 +175,18 @@ function refreshSponsorDisplays(){
  }
 }
 refreshSponsorDisplays();
+// 一枠あたりの表示機会を記録（再描画のたびには送信しない）。
+function trackSponsorDisplays(placement){
+ sponsorSlots.forEach(s=>{
+  if(!s.url)return;
+  track('fh_sponsor_display',{
+    sponsor_slot:s.slot===0?'left':'right',
+    sponsor_name:s.name||(s.loaded?`スポンサー${s.slot+1}`:`広告枠 ${s.slot+1}`),
+    placement
+  });
+ });
+}
+trackSponsorDisplays('opening');
 
 let gachaSpinTimer=null;
 function refreshGoal(v){goalText.textContent=Math.min(3000,v).toLocaleString('ja-JP')+' / 3,000点';goalFill.style.width=(Math.min(3000,v)/3000*100)+'%';}
@@ -317,15 +347,22 @@ function setPaused(value){
  pauseButton.textContent=paused?'▶ 再開':'⏸ 一時停止';
  pauseButton.setAttribute('aria-label',paused?'ゲームを再開する':'ゲームを一時停止して遊び方を見る');
  keys.left=false;keys.right=false;targetX=null;
- if(paused){try{if(audioCtx?.state==='running')audioCtx.suspend()}catch(e){}resumeButton.focus({preventScroll:true})}
+ if(paused){trackSponsorDisplays('pause');try{if(audioCtx?.state==='running')audioCtx.suspend()}catch(e){}resumeButton.focus({preventScroll:true})}
  else{if(musicOn)initAudio();pauseButton.focus({preventScroll:true})}
 }
 pauseButton.addEventListener('click',()=>{if(active)setPaused(!paused)});
 resumeButton.addEventListener('click',()=>{if(active)setPaused(false)});
 addEventListener('visibilitychange',()=>{if(document.hidden&&active&&!paused)setPaused(true)});
+function recordPlayEnd(reason){
+ const stats={final_score:Math.round(score),max_combo:maxCombo,play_duration_seconds:Math.round(elapsed),finish_reason:reason};
+ track('fh_play_end',stats);
+ track('post_score',{score:stats.final_score});
+}
 function unlockGacha(){
  if(!active)return;
  active=false;finished=true;
+ recordPlayEnd('goal_3000');
+ track('fh_goal_3000',{final_score:Math.round(score),max_combo:maxCombo,play_duration_seconds:Math.round(elapsed)});
  if(score>best){best=score;try{localStorage.setItem('ojisan-best',best)}catch(e){}bestEl.textContent=best;}
  refreshGoal(score);
  try{
@@ -333,7 +370,8 @@ function unlockGacha(){
   sessionStorage.removeItem('funholic_garapon_result');
   sessionStorage.setItem('funholic_garapon_pass',JSON.stringify(pass));
  }catch(e){}
- window.location.assign('./garapon.html');
+ // 画面移動直前の達成イベントが送信されるよう、ごく短い猶予を置く。
+ setTimeout(()=>window.location.assign('./garapon.html'),250);
 }
 spinGacha.addEventListener('click',()=>{
  if(gachaSpinTimer!==null||gachaOverlay.classList.contains('hidden'))return;
@@ -347,14 +385,19 @@ spinGacha.addEventListener('click',()=>{
   spinGacha.classList.add('hidden');gachaRestart.classList.remove('hidden');
  },2200);
 });
-gachaRestart.addEventListener('click',()=>{if(gachaSpinTimer!==null)return;reset();if(musicOn)initAudio();});
+gachaRestart.addEventListener('click',()=>{if(gachaSpinTimer!==null)return;beginTrackedGame();if(musicOn)initAudio();});
 function reset(){paused=false;pauseOverlay.classList.add('hidden');pauseOverlay.setAttribute('aria-hidden','true');pauseButton.setAttribute('aria-expanded','false');pauseButton.textContent='⏸ 一時停止';overlay.classList.remove('intro-mode');elapsed=0;spawnClock=0;drunkClock=rand(5,9);items=[];puddles=[];particles=[];score=0;bills=0;combo=0;maxCombo=0;comboPopupTime=0;comboEl.textContent='0';comboPopup.classList.remove('show');slowTime=0;tequilaFlashTime=0;tequilaFlash.style.opacity='0';slipTime=0;slipVelocity=0;stunTime=0;reverseTime=0;active=true;finished=false;targetX=null;player.x=W/2;scoreEl.textContent='0';billEl.textContent='0 / 3';refreshGoal(0);gachaOverlay.classList.add('hidden');spinGacha.disabled=false;spinGacha.classList.remove('hidden');gachaRestart.classList.add('hidden');gachaMachine.classList.remove('spinning');gachaMessage.textContent='おめでとう！ ガラガラを回してみよう！';overlay.classList.add('hidden');}
+function beginTrackedGame(){
+ reset();
+ track('fh_play_start');
+ trackSponsorDisplays('game');
+}
 function say(str){}
 function end(instant=false){paused=false;pauseOverlay.classList.add('hidden');overlay.classList.remove('intro-mode');tequilaFlash.style.opacity='0';tequilaFlashTime=0;active=false;finished=true;if(score>best){best=score;try{localStorage.setItem('ojisan-best',best)}catch(e){}bestEl.textContent=best}title.innerHTML='お会計です！';lead.innerHTML=`まんぞく度 <strong>${score}点</strong><br>おじさん、ええ飲みっぷりやったな。`;legend.innerHTML=`自己ベスト：<strong>${best}点</strong><br>最大コンボ：<strong>${maxCombo}連続</strong><br>${instant?'長〜いレシートで即お会計！':'伝票を3枚集めたので強制帰宅！'}`;start.textContent='もう一軒いく！';overlay.classList.remove('hidden');}
-start.addEventListener('click',()=>{reset();if(musicOn)initAudio()});
+start.addEventListener('click',()=>{beginTrackedGame();if(musicOn)initAudio()});
 function setTarget(ev){const r=canvas.getBoundingClientRect();targetX=clamp(ev.clientX-r.left,34,W-34)}
 canvas.addEventListener('pointerdown',ev=>{if(!active)return;canvas.setPointerCapture(ev.pointerId);setTarget(ev)});canvas.addEventListener('pointermove',ev=>{if(active&&(ev.buttons||ev.pointerType==='touch'))setTarget(ev)});
-addEventListener('keydown',ev=>{if(['ArrowLeft','ArrowRight',' ','a','d','A','D'].includes(ev.key))ev.preventDefault();if(ev.key==='ArrowLeft'||ev.key.toLowerCase()==='a')keys.left=true;if(ev.key==='ArrowRight'||ev.key.toLowerCase()==='d')keys.right=true;if(ev.key===' '&&!active&&!paused){reset();if(musicOn)initAudio()}});addEventListener('keyup',ev=>{if(ev.key==='ArrowLeft'||ev.key.toLowerCase()==='a')keys.left=false;if(ev.key==='ArrowRight'||ev.key.toLowerCase()==='d')keys.right=false});
+addEventListener('keydown',ev=>{if(['ArrowLeft','ArrowRight',' ','a','d','A','D'].includes(ev.key))ev.preventDefault();if(ev.key==='ArrowLeft'||ev.key.toLowerCase()==='a')keys.left=true;if(ev.key==='ArrowRight'||ev.key.toLowerCase()==='d')keys.right=true;if(ev.key===' '&&!active&&!paused){beginTrackedGame();if(musicOn)initAudio()}});addEventListener('keyup',ev=>{if(ev.key==='ArrowLeft'||ev.key.toLowerCase()==='a')keys.left=false;if(ev.key==='ArrowRight'||ev.key.toLowerCase()==='d')keys.right=false});
 const types=[{id:'beer',emoji:'🍺',points:10,weight:22,drink:true},{id:'highball',emoji:'🥛',points:10,weight:18,drink:true},{id:'lemonSour',emoji:'🍋',points:10,weight:18,drink:true},{id:'edamame',emoji:'🫛',points:5,weight:17},{id:'gyoza',emoji:'🥟',points:10,weight:18},{id:'gyoza4',emoji:'🥟',points:30,weight:9},{id:'tequila',emoji:'🥃',points:0,weight:8,drink:true},{id:'reverseDrink',emoji:'↔',points:0,weight:7},{id:'bill',emoji:'🧾',points:0,weight:11},{id:'longBill',emoji:'📜',points:0,weight:2}];
 // 落下速度と同じ200点刻み・2%ずつ、通常/長いレシートの抽選ウェイトも増加。
 // 他のアイテムの比率は維持。増加はゲーム開始時からの加算方式。
@@ -372,8 +415,8 @@ function gainCombo(){
 }
 function hit(item){const t=item.type;
 if(t.id==='drunk'){breakCombo();stunTime=1;slipTime=0;return;}
-if(t.id==='longBill'){breakCombo();end(true);return;}
-if(t.id==='bill'){breakCombo();bills++;billEl.textContent=bills+' / 3';if(bills>=3)end()}
+if(t.id==='longBill'){breakCombo();recordPlayEnd('long_receipt');end(true);return;}
+if(t.id==='bill'){breakCombo();bills++;billEl.textContent=bills+' / 3';if(bills>=3){recordPlayEnd('three_receipts');end();}}
 else if(t.id==='tequila'){breakCombo();slowTime=3;tequilaFlashTime=.2;tequilaFlash.style.opacity='1';}
 else if(t.id==='reverseDrink'){breakCombo();reverseTime=1;}
 else{score+=t.points;gainCombo();scoreEl.textContent=score;refreshGoal(score);if(score>=3000){unlockGacha();return;}}
