@@ -4,18 +4,6 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <title>FUNHOLiC ガラポン｜トラ吉が玉を持ったまま</title>
-<!-- FUNHOLiC Ver.33: ゲームと同じGA4プロパティに集計 -->
-<script async src="https://www.googletagmanager.com/gtag/js?id=G-98N326VE9H"></script>
-<script>
-window.dataLayer=window.dataLayer||[];
-function gtag(){window.dataLayer.push(arguments)}
-gtag('js',new Date());
-gtag('config','G-98N326VE9H',{send_page_view:location.protocol==='https:'});
-window.funholicTrack=function(eventName,parameters){
- if(location.protocol!=='https:')return;
- try{gtag('event',eventName,parameters||{})}catch(e){}
-};
-</script>
 <style>
 :root{--ink:#29140f;--red:#ed2419;--gold:#ffda35}
 *{box-sizing:border-box}
@@ -195,7 +183,6 @@ body.gated .access-gate{display:flex}
 </main>
 <script>
 (()=>{'use strict';
-const track=window.funholicTrack||(()=>{});
 const $=id=>document.getElementById(id), stage=$('stage'),btn=$('imageBtn'),crank=$('crank'),flash=$('leverFlash'),clickWord=$('clickWord'),ball=$('ball'),progress=$('progress'),intro=$('intro'),result=$('result'),tiger=$('tigerCheer'),sparkles=$('sparkles');
 const PASS_KEY='funholic_garapon_pass',RESULT_KEY='funholic_garapon_result';
 let pass=null, authorized=false, issuedResult=null, alreadyDrawn=false;
@@ -207,18 +194,15 @@ try{
    if(!issuedResult||issuedResult.passId!==pass.id)issuedResult=null;
  }
 }catch(e){authorized=false;issuedResult=null}
-if(authorized){
- document.body.classList.remove('gated');
- track('fh_garapon_open',{has_existing_result:Boolean(issuedResult)});
-}
+if(authorized)document.body.classList.remove('gated');
 const prizes=[
- {c:'金',title:'3,000円割引券',pct:2,fill:'#d8a928',light:'#fff5b4',dark:'#90670c',letter:'#af160f',detail:'当選おめでとう！',},
- {c:'黒',title:'2,000円割引券',pct:8,fill:'#222127',light:'#777580',dark:'#070608',letter:'#fff5c9',detail:'当選おめでとう！'},
- {c:'赤',title:'1,000円割引券',pct:30,fill:'#e42d28',light:'#ffb2a9',dark:'#900a09',letter:'#fffbed',detail:'当選おめでとう！'},
- {c:'ピンク',title:'ビール1杯',pct:180,fill:'#fa80b6',light:'#ffdaeb',dark:'#ac3b69',letter:'#7f0d44',detail:'乾杯しに来てな！'},
- {c:'水色',title:'餃子1人前',pct:230,fill:'#73c9f1',light:'#d0f4ff',dark:'#1c6991',letter:'#075074',detail:'泡で食べる、うちのギョーザ！'},
- {c:'黄色',title:'ハイボール1杯',pct:240,fill:'#f2cf2b',light:'#fffaca',dark:'#b9820f',letter:'#b51c0d',detail:'一杯飲みに来てな！'},
- {c:'緑',title:'ステッカー',pct:310,fill:'#42b766',light:'#adf0b9',dark:'#187a43',letter:'#ffffff',detail:'FUNHOLiCステッカー！'}
+ {c:'金',title:'3,000円割引券',pct:1,fill:'#d8a928',light:'#fff5b4',dark:'#90670c',letter:'#af160f',detail:'当選おめでとう！',},
+ {c:'黒',title:'2,000円割引券',pct:2,fill:'#222127',light:'#777580',dark:'#070608',letter:'#fff5c9',detail:'当選おめでとう！'},
+ {c:'赤',title:'1,000円割引券',pct:7,fill:'#e42d28',light:'#ffb2a9',dark:'#900a09',letter:'#fffbed',detail:'当選おめでとう！'},
+ {c:'ピンク',title:'ビール1杯',pct:20,fill:'#fa80b6',light:'#ffdaeb',dark:'#ac3b69',letter:'#7f0d44',detail:'乾杯しに来てな！'},
+ {c:'水色',title:'餃子1人前',pct:30,fill:'#73c9f1',light:'#d0f4ff',dark:'#1c6991',letter:'#075074',detail:'泡で食べる、うちのギョーザ！'},
+ {c:'黄色',title:'ハイボール1杯',pct:40,fill:'#f2cf2b',light:'#fffaca',dark:'#b9820f',letter:'#b51c0d',detail:'一杯飲みに来てな！'},
+ {c:'緑',title:'ステッカー',pct:900,fill:'#42b766',light:'#adf0b9',dark:'#187a43',letter:'#ffffff',detail:'FUNHOLiCステッカー！'}
 ];
 let drawing=false,soundOn=true,audioContext=null,timers=[];
 const delayed=(fn,ms)=>{const id=setTimeout(fn,ms);timers.push(id);return id};
@@ -276,15 +260,12 @@ function sparkle(){sparkles.replaceChildren();let colors=['#fff','#ffec33','#ff3
 function clear(){timers.forEach(clearTimeout);timers=[];stage.classList.remove('shaking','done');[crank,flash,clickWord,tiger,sparkles,ball].forEach(e=>e.classList.remove('active'));ball.classList.remove('held');ball.style.opacity='0';progress.classList.remove('show');result.classList.remove('show');intro.style.display='';drawing=false;btn.disabled=false;btn.setAttribute('aria-label','ガラポンを回す');}
 function spin(){
  if(!authorized||drawing||alreadyDrawn)return;
- track('fh_garapon_spin');
  drawing=true;btn.disabled=true;intro.style.display='';result.classList.remove('show');
  [crank,flash,clickWord,tiger,sparkles,ball].forEach(e=>e.classList.remove('active'));ball.classList.remove('held');stage.classList.remove('shaking');ball.style.opacity='0';
  const prize=randPrize();setPrize(prize);sparkle();void stage.offsetWidth;
  // Store the result before animation so a reload cannot draw a second time.
  const award=createDemoCoupon(prize);
  issuedResult=award;alreadyDrawn=true;
- // 当選は発行時だけ計測。結果画面の再読込では重複送信しない。
- track('fh_garapon_win',{prize_color:prize.c,prize_name:prize.title});
  try{sessionStorage.setItem(RESULT_KEY,JSON.stringify(award))}catch(e){}
  progress.textContent='ガッチャン！';progress.classList.add('show');
  crank.classList.add('active');flash.classList.add('active');clickWord.classList.add('active');musicClick();
